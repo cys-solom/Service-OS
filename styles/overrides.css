@@ -1,0 +1,63 @@
+/* Overrides to fix visibility issues reported for Overview / Start Here cards */
+/* Very high specificity + !important to ensure visibility even if other rules override */
+.pov-nav-card,
+.pov-nav-card * {
+  color: #ffffff !important;
+}
+
+/* If any background is too dark, ensure enough contrast for buttons/links inside */
+.pov-nav-card .pov-nav-desc,
+.pov-nav-card .pov-nav-title,
+.pov-nav-card a {
+  color: #ffffff !important;
+}
+
+/* Tighten advanced filter spacing as a defensive fallback */
+.fbp-advanced-panel {
+  gap: 8px !important;
+  padding: 10px !important;
+}
+
+/* ================================================================
+   SIDEBAR FOOTER BRAND (added for unified design)
+   ================================================================ */
+.sidebar-footer {
+  padding: 14px 18px !important;
+  border-top: 1px solid rgba(255,255,255,.05) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+.sidebar-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #3d4260;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.sidebar-footer-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #5DD62C;
+  box-shadow: 0 0 6px #5DD62C;
+  flex-shrink: 0;
+  animation: sidebar-dot-pulse 2.5s ease infinite;
+}
+@keyframes sidebar-dot-pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .35; transform: scale(.65); }
+}
+.sidebar-footer-version {
+  font-size: 9px; font-weight: 700;
+  color: #5DD62C;
+  background: rgba(93,214,44,.08);
+  border: 1px solid rgba(93,214,44,.15);
+  padding: 2px 7px; border-radius: 5px;
+  letter-spacing: .04em;
+}
+
+/* Fix sidebar brand as link */
+.sidebar-brand { text-decoration: none; }
+

@@ -1,0 +1,638 @@
+/*
+ * SERVICE HUB — Performance & Animation Enhancement Layer
+ * Adds smooth transitions, micro-animations, and performance hints
+ * without touching the base design system in globals.css
+ */
+
+/* ═══════════════════════════════════════════════════════════════
+   GLOBAL PERFORMANCE DEFAULTS
+═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --dur-fast:   150ms;
+  --dur-normal: 220ms;
+  --dur-slow:   350ms;
+  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:    cubic-bezier(0.4, 0, 1, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+*, *::before, *::after {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TAB PANEL ANIMATIONS — fade + slide on tab switch
+═══════════════════════════════════════════════════════════════ */
+
+/* All major view panels */
+#view-library > div[class^="pov"],
+#view-library > div[class^="filter"],
+#view-library > div[id^="prompts"],
+.pov-wrap,
+.filter-bar-wrap,
+.ais-root,
+.prompt-builder-wrap,
+.favorites-wrap,
+.tab-panel {
+  animation: panel-enter var(--dur-normal) var(--ease-out) both;
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROMPT CARD — hover lift + glow
+═══════════════════════════════════════════════════════════════ */
+
+.prompt-card {
+  will-change: transform, box-shadow;
+  transition:
+    transform    var(--dur-fast) var(--ease-out),
+    box-shadow   var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) ease,
+    opacity      var(--dur-fast) ease;
+}
+
+.prompt-card:hover {
+  transform: translateY(-3px) scale(1.005);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROMPT CARD GRID — stagger entrance animation
+═══════════════════════════════════════════════════════════════ */
+
+/* PromptCard already uses animate-fade-up class with inline animationDelay */
+.animate-fade-up {
+  animation: card-stagger var(--dur-slow) var(--ease-out) both;
+  /* animationDelay is set inline from the component (index * 30ms) */
+}
+
+@keyframes card-stagger {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODAL — scale + backdrop animation
+═══════════════════════════════════════════════════════════════ */
+
+.modal-overlay {
+  animation: overlay-in var(--dur-normal) ease both;
+}
+
+.modal-panel {
+  animation: modal-in var(--dur-normal) var(--ease-out) both;
+  will-change: transform, opacity;
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; backdrop-filter: blur(0px); }
+  to   { opacity: 1; backdrop-filter: blur(8px); }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HEADER SEARCH — suggestions dropdown
+═══════════════════════════════════════════════════════════════ */
+
+.header-suggestions {
+  animation: dropdown-in var(--dur-fast) var(--ease-out) both;
+  transform-origin: top center;
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.92) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1) translateY(0);
+  }
+}
+
+.global-search-clear {
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+
+.global-search-clear:hover {
+  transform: rotate(90deg);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR NAVIGATION
+═══════════════════════════════════════════════════════════════ */
+
+.sidebar-nav-item {
+  transition:
+    background  var(--dur-fast) ease,
+    color       var(--dur-fast) ease,
+    transform   var(--dur-fast) var(--ease-out);
+}
+
+.sidebar-nav-item:hover {
+  transform: translateX(2px);
+}
+
+.sidebar-nav-item.active {
+  transform: translateX(2px);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════════════════════════ */
+
+.pmh-tab {
+  transition:
+    color       var(--dur-fast) ease,
+    background  var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.pmh-tab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+  pointer-events: none;
+}
+
+.pmh-tab:hover::after { opacity: 0.04; }
+
+/* Tab disabled/pending state */
+.pmh-tab:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+/* Small spinning dot shown on active tab while isPending */
+.pmh-tab-spinner {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid rgba(93,214,44,0.25);
+  border-top-color: #5DD62C;
+  border-radius: 50%;
+  animation: tab-spin 0.6s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes tab-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUTTONS — consistent micro-animation
+═══════════════════════════════════════════════════════════════ */
+
+.btn {
+  transition:
+    background  var(--dur-fast) ease,
+    color       var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    transform   var(--dur-fast) var(--ease-out),
+    box-shadow  var(--dur-fast) ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn:disabled {
+  transform: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AI SEARCH PILLS
+═══════════════════════════════════════════════════════════════ */
+
+.ais-pill {
+  transition:
+    background  var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    transform   var(--dur-fast) var(--ease-out),
+    box-shadow  var(--dur-fast) ease;
+}
+
+.ais-pill:hover {
+  transform: translateY(-2px);
+}
+
+.ais-pill:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   OVERVIEW CARDS (category cards)
+═══════════════════════════════════════════════════════════════ */
+
+.pov-cat-card {
+  transition:
+    transform   var(--dur-fast) var(--ease-out),
+    box-shadow  var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+  cursor: pointer;
+}
+
+.pov-cat-card:hover {
+  transform: translateY(-4px);
+}
+
+.pov-usecase-chip {
+  transition:
+    background  var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    transform   var(--dur-fast) var(--ease-out);
+}
+
+.pov-usecase-chip:hover {
+  transform: translateY(-2px);
+}
+
+.pov-pack-card {
+  transition:
+    background  var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    transform   var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+}
+
+.pov-pack-card:hover {
+  transform: translateY(-3px);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+═══════════════════════════════════════════════════════════════ */
+
+.toast {
+  animation: toast-in var(--dur-normal) var(--ease-out) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FILTER BAR CHIPS
+═══════════════════════════════════════════════════════════════ */
+
+.filter-chip,
+.filter-option {
+  transition:
+    background  var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color       var(--dur-fast) ease,
+    transform   var(--dur-fast) ease;
+}
+
+.filter-chip:hover,
+.filter-option:hover {
+  transform: scale(1.02);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SEARCH COMMAND PALETTE
+═══════════════════════════════════════════════════════════════ */
+
+.search-command-overlay {
+  animation: overlay-in var(--dur-fast) ease both;
+}
+
+.search-command-panel {
+  animation: command-in var(--dur-normal) var(--ease-out) both;
+}
+
+@keyframes command-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AI SEARCH SPINNER
+═══════════════════════════════════════════════════════════════ */
+
+.ais-spin {
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SKELETON LOADING SHIMMER
+═══════════════════════════════════════════════════════════════ */
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 0%,
+    rgba(255,255,255,0.09) 50%,
+    rgba(255,255,255,0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCROLLBAR STYLING
+═══════════════════════════════════════════════════════════════ */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.22);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOCUS VISIBLE — keyboard navigation
+═══════════════════════════════════════════════════════════════ */
+
+:focus-visible {
+  outline: 2px solid rgba(139, 92, 246, 0.7);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REDUCED MOTION — accessibility
+═══════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PAGE LOAD — #app entrance
+═══════════════════════════════════════════════════════════════ */
+
+#app {
+  animation: app-enter 0.4s var(--ease-out) both;
+}
+
+@keyframes app-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Main content slide in from right slightly */
+#main-content {
+  animation: content-enter 0.35s var(--ease-out) 0.05s both;
+}
+
+@keyframes content-enter {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DASHBOARD CARDS
+═══════════════════════════════════════════════════════════════ */
+
+.dash-card,
+.stat-card,
+.activity-card {
+  transition:
+    transform   var(--dur-fast) var(--ease-out),
+    box-shadow  var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.dash-card:hover,
+.stat-card:hover {
+  transform: translateY(-3px);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ICON BUTTONS — copy, bookmark, etc.
+═══════════════════════════════════════════════════════════════ */
+
+.icon-btn,
+.prompt-action-btn,
+.card-action {
+  transition:
+    background  var(--dur-fast) ease,
+    color       var(--dur-fast) ease,
+    transform   var(--dur-fast) var(--ease-bounce);
+}
+
+.icon-btn:hover,
+.prompt-action-btn:hover,
+.card-action:hover {
+  transform: scale(1.12);
+}
+
+.icon-btn:active,
+.prompt-action-btn:active,
+.card-action:active {
+  transform: scale(0.93);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LANG TOGGLE BUTTON
+═══════════════════════════════════════════════════════════════ */
+
+.lang-btn {
+  transition:
+    background  var(--dur-fast) ease,
+    transform   var(--dur-fast) var(--ease-bounce);
+}
+
+.lang-btn:hover {
+  transform: scale(1.05);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROMPT MODAL — action buttons
+═══════════════════════════════════════════════════════════════ */
+
+.modal-copy-btn,
+.modal-action {
+  transition:
+    background  var(--dur-fast) ease,
+    transform   var(--dur-fast) var(--ease-out),
+    box-shadow  var(--dur-fast) ease;
+}
+
+.modal-copy-btn:hover,
+.modal-action:hover {
+  transform: translateY(-1px);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SEARCH RESULT ITEMS — command palette
+═══════════════════════════════════════════════════════════════ */
+
+.sc-result-item,
+.search-result-row {
+  transition:
+    background  var(--dur-fast) ease,
+    transform   var(--dur-fast) ease;
+}
+
+.sc-result-item:hover,
+.search-result-row:hover {
+  transform: translateX(3px);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HEADER SUGGESTION ROWS
+═══════════════════════════════════════════════════════════════ */
+
+.header-sugg-row {
+  transition:
+    background  var(--dur-fast) ease,
+    transform   var(--dur-fast) ease;
+}
+
+.header-sugg-row:hover {
+  transform: translateX(3px);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GRADIENT TEXT PULSE — hero headings
+═══════════════════════════════════════════════════════════════ */
+
+.gradient-text {
+  background-size: 200% auto;
+  animation: gradient-shift 4s linear infinite;
+}
+
+@keyframes gradient-shift {
+  0%   { background-position: 0% center; }
+  50%  { background-position: 100% center; }
+  100% { background-position: 0% center; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PERFORMANCE HINTS — will-change for frequently animated elements
+═══════════════════════════════════════════════════════════════ */
+
+.sidebar,
+.top-header,
+.modal-overlay {
+  will-change: transform;
+}
+
+.prompt-card,
+.pov-cat-card,
+.pov-usecase-chip {
+  will-change: transform;
+}
+
+/* Remove will-change when not hovered to free memory */
+.prompt-card:not(:hover),
+.pov-cat-card:not(:hover) {
+  will-change: auto;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PAGE TRANSITION — used by PageTransition.tsx
+   Triggered on every route change by class injection
+═══════════════════════════════════════════════════════════════ */
+.page-enter {
+  animation: page-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
